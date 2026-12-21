@@ -1,7 +1,7 @@
 /**
  * Real Gemini API Integration Test
  *
- * Run: npx vitest run tests/integration/real-gemini-test.ts
+ * Run: GEMINI_API_KEY=... npx vitest run tests/integration/real-gemini.test.ts
  * Requires: GEMINI_API_KEY set in .env
  */
 
@@ -15,7 +15,8 @@ import { ResponseFormatter } from "../../src/output/response-formatter";
 import { InterventionScorer } from "../../src/agents/intervention-scorer";
 import type { IContextSnapshot, ISemanticDelta, IBlackboardState } from "../../src/shared/types";
 
-describe("Real Gemini API integration", () => {
+// Skipped unless a key is set, so `npm test` never calls the network by default.
+describe.skipIf(!process.env.GEMINI_API_KEY)("Real Gemini API integration", () => {
   const apiKey = process.env.GEMINI_API_KEY ?? "";
   const client = new GeminiLlmClient({ apiKey, model: "gemini-3.5-flash" });
 

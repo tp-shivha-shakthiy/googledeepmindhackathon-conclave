@@ -92,9 +92,20 @@ export class PerceptionEngine implements IPerceptionEngine {
       this.connecting = false;
       logger.warn('[perception] live connector dropped; will reconnect on next audio chunk');
     });
-    // NOTE: We intentionally do NOT connect here. The Gemini Live API drops
-    // idle sessions, so we defer connection until the first audio chunk
-    // arrives via pushAudio(). This prevents the reconnect loop at startup.
+    // NOTE: For the live connector we intentionally do NOT connect here. The
+    // Gemini Live API drops idle sessions, so we defer connection until the
+    // first audio chunk arrives via pushAudio(). This prevents the reconnect
+    // loop at startup. A mock connector never drops and replays its script
+    // only once connected (no audio is pushed in mock mode), so connect now.
+    if (config.useMock) {
+      this.connecting = true;
+      try {
+        await this.deps.connector.connect();
+        this.liveConnected = true;
+      } finally {
+        this.connecting = false;
+      }
+    }
 
     // Periodic flush so a partial batch still gets compressed.
     this.flushTimer = setInterval(() => void this.flush(), config.compressionIntervalMs);

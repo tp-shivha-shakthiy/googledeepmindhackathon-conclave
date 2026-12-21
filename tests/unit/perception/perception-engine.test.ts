@@ -134,6 +134,7 @@ describe('PerceptionEngine (mock pipeline)', () => {
       sampleRate: 16000,
       compressionBatchSize: 2,
       compressionIntervalMs: 10_000,
+      useMock: true,
     });
     await wait(80);
     await engine.stop();

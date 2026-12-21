@@ -411,7 +411,7 @@ describe("BaseAgent", () => {
       const prompt = agent.prompts[0];
       expect(prompt).toContain("(No context available)");
       expect(prompt).toContain("(No changes)");
-      expect(prompt).toContain("(Empty)");
+      expect(prompt).toContain("(No colleagues have posted anything yet)");
     });
   });
 });

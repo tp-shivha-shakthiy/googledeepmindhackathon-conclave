@@ -64,7 +64,7 @@ describe("CTOAgent", () => {
       await agent.evaluate(emptySnapshot, deltaWithContent, emptyBlackboard);
 
       const prompt = llm.prompts[0];
-      expect(prompt).toContain("CTO");
+      expect(prompt).toContain("Pragmatic engineering lead");
       expect(prompt).toContain("Architecture");
       expect(prompt).toContain("Database choice");
       expect(prompt).toContain("Migrate to PostgreSQL");
