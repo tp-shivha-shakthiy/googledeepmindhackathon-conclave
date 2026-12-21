@@ -96,7 +96,7 @@ export class WebSocketClient {
   }
 
   private fallbackToMock(): void {
-    // eslint-disable-next-line no-console
+     
     console.warn('[ws] live socket unavailable — using mock feed');
     this.startMock();
   }

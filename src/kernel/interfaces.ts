@@ -53,7 +53,7 @@ export interface IAttentionGate {
 }
 
 export interface ICognitiveKernel {
-  start(config?: any): Promise<void>;
+  start(config?: unknown): Promise<void>;
   stop(): Promise<void>;
   wake(snapshot: import('../shared/types').ContextSnapshot, delta: import('../shared/types').SemanticDelta): Promise<void>;
 }

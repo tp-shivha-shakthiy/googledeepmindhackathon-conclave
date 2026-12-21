@@ -10,7 +10,7 @@
     "build:ui": "vite build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src/**/*.ts"
+    "lint": "eslint src"
   },
   "dependencies": {
     "@google/genai": "^2.11.0",
@@ -19,6 +19,7 @@
     "ws": "^8.x"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@types/ws": "^8.x",
     "@typescript-eslint/eslint-plugin": "latest",
     "@typescript-eslint/parser": "latest",

@@ -49,10 +49,10 @@ export class AudioRecorder {
       this.source.connect(this.processor);
       this.processor.connect(this.context.destination);
       this.isRecording = true;
-      // eslint-disable-next-line no-console
+       
       console.log('[audio-recorder] Started recording at 16000Hz');
     } catch (err) {
-      // eslint-disable-next-line no-console
+       
       console.error('[audio-recorder] Failed to start:', err);
       throw err;
     }
@@ -82,7 +82,7 @@ export class AudioRecorder {
       this.context = null;
     }
     
-    // eslint-disable-next-line no-console
+     
     console.log('[audio-recorder] Stopped recording');
   }
 

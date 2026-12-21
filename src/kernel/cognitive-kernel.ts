@@ -1,5 +1,5 @@
 import { ICognitiveKernel, IArbitrator, IBlackboard, IAttentionGate, IAttentionBudget, ITimeProvider, ArbitrationContext, ICognitiveScheduler, EvaluationContext } from './interfaces';
-import { IAgentProposal, IBlackboardEntry, ArbitrationResult, ContextSnapshot, SemanticDelta, IAgentResult } from '../shared/types';
+import { IAgentProposal, IBlackboardEntry, ArbitrationResult, ContextSnapshot, SemanticDelta } from '../shared/types';
 import { IEventBus } from '../events/interfaces';
 import { EventType } from '../events/event-types';
 import { adaptContextSnapshot } from './context-adapter';
@@ -44,7 +44,7 @@ export class CognitiveKernel implements ICognitiveKernel {
 
   constructor(private readonly deps: KernelDependencies) {}
 
-  async start(config?: any): Promise<void> {
+  async start(_config?: unknown): Promise<void> {
     if (this.isRunning) return;
     this.isRunning = true;
 

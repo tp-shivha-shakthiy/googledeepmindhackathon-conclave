@@ -1,4 +1,4 @@
-import { ContextSnapshot, AgentContextSnapshot, AgentTopic, AgentDecision, AgentAssumption, AgentRisk } from '../shared/types';
+import { ContextSnapshot, AgentContextSnapshot } from '../shared/types';
 
 export function adaptContextSnapshot(snap: ContextSnapshot): AgentContextSnapshot {
   const allTopics = snap.currentTopic 

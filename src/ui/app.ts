@@ -93,7 +93,7 @@ function main(): void {
           micBtn.textContent = '⏹ Stop Mic';
           micBtn.classList.add('recording');
         } catch (err) {
-          // eslint-disable-next-line no-console
+           
           console.error('Failed to start mic', err);
           alert('Could not access microphone.');
         }

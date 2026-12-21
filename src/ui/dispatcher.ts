@@ -21,7 +21,7 @@ export class Dispatcher {
         try {
           component.clear?.();
         } catch (err) {
-          // eslint-disable-next-line no-console
+           
           console.error('[dispatcher] component clear error', err);
         }
       }
@@ -33,7 +33,7 @@ export class Dispatcher {
       try {
         component.handle(msg);
       } catch (err) {
-        // eslint-disable-next-line no-console
+         
         console.error('[dispatcher] component error', err);
       }
     }

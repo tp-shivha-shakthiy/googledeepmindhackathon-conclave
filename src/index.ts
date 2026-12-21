@@ -33,7 +33,7 @@ import { PerceptionEngine } from './perception/perception-engine';
 import { AgentLivePool } from './perception/agent-live-pool';
 import { ConclaveWebSocketServer } from './server/ws-server';
 class MockSemanticComparator implements ISemanticComparator {
-  similarity(a: string, b: string) { return 0; }
+  similarity(_a: string, _b: string) { return 0; }
 }
 
 const timeProvider: ITimeProvider = {

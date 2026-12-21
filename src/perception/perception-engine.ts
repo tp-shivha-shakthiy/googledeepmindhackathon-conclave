@@ -186,10 +186,11 @@ export class PerceptionEngine implements IPerceptionEngine {
     if (this.batch.length >= batchSize) void this.flush();
   }
 
-  private trackSpeakerChange(speaker: Speaker, atMs: number): void {
+  // `_atMs` is unused until the SPEAKER_* payloads are enriched (see TODOs below).
+  private trackSpeakerChange(speaker: Speaker, _atMs: number): void {
     if (this.currentSpeaker?.id === speaker.id) return;
     if (this.currentSpeaker) {
-      // TODO(Dev A payload): payload should be `{ speaker: this.currentSpeaker, at: atMs }`.
+      // TODO(Dev A payload): payload should be `{ speaker: this.currentSpeaker, at: _atMs }`.
       this.deps.eventBus.publish({
         type: EventType.SPEAKER_STOPPED,
         payload: {},
@@ -197,7 +198,7 @@ export class PerceptionEngine implements IPerceptionEngine {
       });
     }
     this.currentSpeaker = speaker;
-    // TODO(Dev A payload): payload should be `{ speaker, at: atMs }`.
+    // TODO(Dev A payload): payload should be `{ speaker, at: _atMs }`.
     this.deps.eventBus.publish({
       type: EventType.SPEAKER_STARTED,
       payload: {},
