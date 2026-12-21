@@ -43,7 +43,7 @@ export class MockGeminiConnector implements IGeminiLiveConnector {
   private connected = false;
   private index = 0;
   private timer: ReturnType<typeof setTimeout> | null = null;
-  private transcriptHandler: ((raw: RawTranscript) => void) | null = null;
+  private transcriptHandlers: ((raw: RawTranscript) => void)[] = [];
   // No-op: the mock never drops unexpectedly.
    
   onDisconnect(_handler: () => void): void {}
@@ -66,7 +66,7 @@ export class MockGeminiConnector implements IGeminiLiveConnector {
   }
 
   onTranscript(handler: (raw: RawTranscript) => void): void {
-    this.transcriptHandler = handler;
+    this.transcriptHandlers.push(handler);
   }
 
   async connect(): Promise<void> {
@@ -100,7 +100,7 @@ export class MockGeminiConnector implements IGeminiLiveConnector {
   }
 
   private emitLine(line: MockScriptLine): void {
-    if (!this.transcriptHandler) return;
+    if (this.transcriptHandlers.length === 0) return;
     const now = Date.now();
     const raw: RawTranscript = {
       text: line.text,
@@ -110,6 +110,6 @@ export class MockGeminiConnector implements IGeminiLiveConnector {
       endMs: now + line.text.length * 60, // rough spoken-duration estimate
       confidence: 0.95,
     };
-    this.transcriptHandler(raw);
+    for (const handler of this.transcriptHandlers) handler(raw);
   }
 }

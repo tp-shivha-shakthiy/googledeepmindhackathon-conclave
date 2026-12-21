@@ -80,7 +80,8 @@ export class GeminiLiveConnector implements IGeminiLiveConnector {
   private closing = false;
   private reconnectAttempts = 0;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
-  private transcriptHandler: TranscriptHandler | null = null;
+  // Several consumers listen (perception engine, WS server), so keep them all.
+  private transcriptHandlers: TranscriptHandler[] = [];
   private audioResponseHandler: AudioResponseHandler | null = null;
   private disconnectHandler: (() => void) | null = null;
   private interruptHandler: (() => void) | null = null;
@@ -96,7 +97,7 @@ export class GeminiLiveConnector implements IGeminiLiveConnector {
   }
 
   onTranscript(handler: TranscriptHandler): void {
-    this.transcriptHandler = handler;
+    this.transcriptHandlers.push(handler);
   }
 
   onAudioResponse(handler: AudioResponseHandler): void {
@@ -253,7 +254,7 @@ export class GeminiLiveConnector implements IGeminiLiveConnector {
   }
 
   private emit(text: string, isFinal: boolean): void {
-    if (!this.transcriptHandler) return;
+    if (this.transcriptHandlers.length === 0) return;
     const now = Date.now();
     const raw: RawTranscript = {
       text,
@@ -262,7 +263,7 @@ export class GeminiLiveConnector implements IGeminiLiveConnector {
       startMs: this.bufferStartMs || now,
       endMs: now,
     };
-    this.transcriptHandler(raw);
+    for (const handler of this.transcriptHandlers) handler(raw);
   }
 
   private scheduleReconnect(): void {

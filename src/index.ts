@@ -30,6 +30,9 @@ import { DiarizationTracker } from './perception/diarization-tracker';
 import { PauseDetector } from './perception/pause-detector';
 import { SemanticCompressor } from './perception/semantic-compressor';
 import { PerceptionEngine } from './perception/perception-engine';
+import { MockGeminiConnector } from './perception/mock-gemini-connector';
+import { MockCompressor } from './perception/mock-compressor';
+import type { IGeminiLiveConnector, ISemanticCompressor } from './perception/interfaces';
 import { AgentLivePool } from './perception/agent-live-pool';
 import { ConclaveWebSocketServer } from './server/ws-server';
 class MockSemanticComparator implements ISemanticComparator {
@@ -53,14 +56,29 @@ async function bootstrap() {
   contextEngine.initialize(config);
 
   // 2.5 Perception Pipeline
-  const connector = new GeminiLiveConnector(config.perception.session);
+  // MOCK_MEETING=true replays a scripted meeting through the real pipeline
+  // (no microphone). Without GEMINI_API_KEY it also uses the keyword-based
+  // compressor; the agents still need a key to reason.
+  const mockMode = config.mock.enabled;
+  const hasApiKey = config.gemini.apiKey !== '';
+  const connector: IGeminiLiveConnector = mockMode
+    ? new MockGeminiConnector({ speed: config.mock.speed })
+    : new GeminiLiveConnector(config.perception.session);
   const transcriptProcessor = new TranscriptProcessor();
   const diarization = new DiarizationTracker();
   const pauseDetector = new PauseDetector();
-  const compressor = new SemanticCompressor({
-    apiKey: config.gemini.apiKey,
-    model: config.gemini.model,
-  });
+  const compressor: ISemanticCompressor = mockMode && !hasApiKey
+    ? new MockCompressor()
+    : new SemanticCompressor({ apiKey: config.gemini.apiKey, model: config.gemini.model });
+
+  if (mockMode) {
+    logger.info('[bootstrap] MOCK_MEETING: replaying scripted meeting; script starts when the first browser connects', {
+      compressor: hasApiKey ? 'gemini' : 'keyword (no API key)',
+    });
+    if (!hasApiKey) {
+      logger.warn('[bootstrap] no GEMINI_API_KEY: context will update, but agents cannot reason or intervene');
+    }
+  }
 
   // 2.6 Multi-agent Live Pool
   // Each agent gets its own Gemini Live session (TEXT mode) with their persona
@@ -68,7 +86,8 @@ async function bootstrap() {
   // decide when to speak. The pool arbitrates by urgency and voices the winner
   // through the main connector (AUDIO mode).
   // Set ENABLE_AGENT_POOL=false in .env to fall back to single-session mode.
-  const enableAgentPool = process.env.ENABLE_AGENT_POOL !== 'false';
+  // The pool listens to live audio, so it is off in mock mode.
+  const enableAgentPool = !mockMode && process.env.ENABLE_AGENT_POOL !== 'false';
   const agentPool = enableAgentPool
     ? new AgentLivePool({
         apiKey: config.gemini.apiKey,
@@ -83,7 +102,7 @@ async function bootstrap() {
   if (agentPool) {
     logger.info('[bootstrap] multi-agent Live pool enabled', { agents: ['cto', 'finance', 'product', 'research'] });
   } else {
-    logger.info('[bootstrap] multi-agent Live pool disabled (ENABLE_AGENT_POOL=false); using single-session council');
+    logger.info(`[bootstrap] multi-agent Live pool disabled (${mockMode ? 'MOCK_MEETING' : 'ENABLE_AGENT_POOL=false'}); using single-session council`);
   }
 
   const perceptionEngine = new PerceptionEngine({
@@ -151,12 +170,24 @@ async function bootstrap() {
   });
 
   // Start the engine and kernel
-  await perceptionEngine.start({
+  const perceptionConfig = {
     meetingId: config.meeting.meetingId,
     sampleRate: config.perception.session.sampleRate,
     compressionBatchSize: config.perception.compressionBatchSize,
     compressionIntervalMs: config.perception.compressionIntervalMs,
-  });
+    useMock: mockMode,
+  };
+  // Live mode starts now (it connects lazily on first audio). Mock mode waits
+  // for the first browser so the page sees the script from its first line.
+  let perceptionStarted = false;
+  const startPerception = () => {
+    if (perceptionStarted) return;
+    perceptionStarted = true;
+    perceptionEngine.start(perceptionConfig).catch((error) =>
+      logger.error('[bootstrap] perception start failed', { error: String(error) }),
+    );
+  };
+  if (!mockMode) startPerception();
   await kernel.start();
 
   // 7. WebSocket Server (UI Integration)
@@ -166,6 +197,7 @@ async function bootstrap() {
     perceptionEngine,
     connector,
     agentPool,
+    onClientConnected: mockMode ? startPerception : undefined,
   });
   wsServer.start();
 

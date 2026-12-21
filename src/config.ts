@@ -18,6 +18,12 @@ export function loadConfig() {
       compressionBatchSize: parseInt(process.env.COMPRESSION_BATCH_SIZE || '3', 10),
       compressionIntervalMs: parseInt(process.env.COMPRESSION_INTERVAL_MS || '5000', 10),
     },
+    mock: {
+      /** Replay a scripted meeting instead of listening to a microphone. */
+      enabled: process.env.MOCK_MEETING === 'true',
+      /** Multiplier on script delays: 0.5 replays twice as fast. */
+      speed: parseFloat(process.env.MOCK_SPEED || '1'),
+    },
     meeting: {
       meetingId: process.env.MEETING_ID || 'demo-meeting-1',
       objective: process.env.MEETING_OBJECTIVE || 'Technical design review',

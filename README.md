@@ -130,6 +130,12 @@ npm run dev:ui
 
 Access the web interface at `http://localhost:3000`.
 
+### Mock Meeting (no microphone)
+
+Set `MOCK_MEETING=true` in `.env` to replay a scripted Kubernetes-migration meeting through the real pipeline instead of listening to a microphone. The script starts when the first browser connects; `MOCK_SPEED=0.5` replays it twice as fast. With `GEMINI_API_KEY` set, the agents reason over it as in a live meeting. Without a key the context panel still updates, but the agents cannot intervene.
+
+To show only the UI with no backend at all, open the page with `?mock`, which plays a canned UI feed.
+
 ---
 
 ## Verification & Testing

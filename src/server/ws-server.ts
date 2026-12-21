@@ -13,6 +13,8 @@ export interface ConclaveServerConfig {
   connector: IGeminiLiveConnector;
   /** Optional agent pool — notified when user starts/stops speaking. */
   agentPool?: AgentLivePool;
+  /** Called each time a browser client connects (mock mode starts its script on the first). */
+  onClientConnected?: () => void;
 }
 
 export class ConclaveWebSocketServer {
@@ -30,6 +32,7 @@ export class ConclaveWebSocketServer {
     this.wss.on('connection', (ws) => {
       logger.info('[ws-server] Client connected');
       this.clients.add(ws);
+      this.config.onClientConnected?.();
 
       ws.on('message', (message, isBinary) => {
         if (isBinary) {

@@ -36,7 +36,7 @@ export interface IGeminiLiveConnector {
   sendText(text: string): void;
   /** Returns true if the session is currently connected. */
   isConnected(): boolean;
-  /** Register the transcript callback. */
+  /** Register a transcript callback. Every registered callback receives each fragment. */
   onTranscript(handler: (raw: RawTranscript) => void): void;
   /** Register the audio response callback — fired when the model speaks back. */
   onAudioResponse(handler: (buffer: ArrayBuffer) => void): void;
