@@ -122,6 +122,8 @@ describe('PerceptionEngine (mock pipeline)', () => {
     const transcripts = collected.filter((e) => e.type === EventType.TRANSCRIPT_UPDATE);
     const speakerStarts = collected.filter((e) => e.type === EventType.SPEAKER_STARTED);
     expect(transcripts.length).toBe(2);
+    const texts = transcripts.map((e) => (e.payload as { segment: { text: string } }).segment.text);
+    expect(texts).toEqual(['We should migrate to Kubernetes.', 'It will probably stay under ten thousand users.']);
     // Two distinct speakers (A, B) => two SPEAKER_STARTED transitions.
     expect(speakerStarts.length).toBe(2);
   });

@@ -12,7 +12,15 @@ export interface BaseEvent {
 export interface EventPayloadMap {
   [EventType.SPEAKER_STARTED]: Record<string, never>;
   [EventType.SPEAKER_STOPPED]: Record<string, never>;
-  [EventType.TRANSCRIPT_UPDATE]: Record<string, never>;
+  [EventType.TRANSCRIPT_UPDATE]: {
+    readonly segment: {
+      readonly id: string;
+      readonly speakerId: string;
+      readonly speakerLabel: string;
+      readonly text: string;
+      readonly startMs: number;
+    };
+  };
   [EventType.PAUSE_DETECTED]: Record<string, never>;
   [EventType.DELTA_PRODUCED]: { readonly delta: SemanticDelta };
   [EventType.CYCLE_STARTED]: Record<string, never>;
@@ -22,6 +30,11 @@ export interface EventPayloadMap {
     readonly tickId: string;
     readonly contextVersion: number;
     readonly timestamp: number;
+  };
+  [EventType.INTERVENTION_VOICED]: {
+    readonly agentId: string;
+    readonly content: string;
+    readonly urgency: number;
   };
   [EventType.AGENT_SPEAKING]: { readonly audioBuffer?: ArrayBuffer };
   [EventType.AGENT_FINISHED]: Record<string, never>;

@@ -269,6 +269,14 @@ export class AgentLivePool {
     this.outputConnector.sendText(winner.text);
     logger.info(`[council] 🔊 ${winner.agentId}: "${winner.text.slice(0, 120)}"`);
 
+    // Tell the UI who spoke. Not INTERRUPT_GRANTED: the output coordinator
+    // would voice that a second time.
+    this.eventBus.publish({
+      type: EventType.INTERVENTION_VOICED,
+      payload: { agentId: winner.agentId, content: winner.text, urgency: winner.urgency },
+      source: 'agent-pool',
+    });
+
     // Emit AGENT_SPEAKING so the kernel's post-speech quiet window also activates
     this.eventBus.publish({
       type: EventType.AGENT_SPEAKING,

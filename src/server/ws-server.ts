@@ -79,6 +79,14 @@ export class ConclaveWebSocketServer {
       });
     });
 
+    this.config.eventBus.subscribe(EventType.TRANSCRIPT_UPDATE, (event) => {
+      this.broadcast({ type: event.type, payload: event.payload });
+    });
+
+    this.config.eventBus.subscribe(EventType.INTERVENTION_VOICED, (event) => {
+      this.broadcast({ type: event.type, payload: event.payload });
+    });
+
     this.config.eventBus.subscribe(EventType.INTERRUPT_GRANTED, (event) => {
       this.broadcast({
         type: event.type,

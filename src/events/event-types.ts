@@ -7,6 +7,8 @@ export enum EventType {
   CYCLE_STARTED = 'cycle.started',
   CYCLE_COMPLETED = 'cycle.completed',
   INTERRUPT_GRANTED = 'interrupt.granted',
+  /** An agent-pool winner was voiced (the pool has no kernel grant). */
+  INTERVENTION_VOICED = 'intervention.voiced',
   AGENT_SPEAKING = 'agent.speaking',
   AGENT_FINISHED = 'agent.finished',
   BLACKBOARD_UPDATED = 'blackboard.updated',

@@ -52,7 +52,7 @@ function isEmptySemanticDelta(delta: SemanticDelta): boolean {
  * and flushed to the compressor either when the batch fills or on a fixed
  * interval, producing a SemanticDelta that is published for the kernel.
  *
- * NOTE (Dev A payload dependency): TRANSCRIPT_UPDATE / SPEAKER_* / PAUSE_DETECTED
+ * NOTE (Dev A payload dependency): SPEAKER_* / PAUSE_DETECTED
  * currently carry empty payloads in Dev A's EventPayloadMap, so they are emitted
  * as signals only. Once he enriches the map, attach `{ segment }`/`{ speaker }`/
  * `{ pause }` at the marked call sites.
@@ -174,10 +174,17 @@ export class PerceptionEngine implements IPerceptionEngine {
     const segment = this.deps.transcriptProcessor.process(raw, speaker);
     if (segment.text === '') return;
 
-    // TODO(Dev A payload): payload should be `{ segment }`.
     this.deps.eventBus.publish({
       type: EventType.TRANSCRIPT_UPDATE,
-      payload: {},
+      payload: {
+        segment: {
+          id: segment.id,
+          speakerId: segment.speaker.id,
+          speakerLabel: segment.speaker.label,
+          text: segment.text,
+          startMs: segment.startMs,
+        },
+      },
       source: SOURCE,
     });
 
